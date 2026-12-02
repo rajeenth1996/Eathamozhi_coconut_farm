@@ -27,7 +27,7 @@ export default function ContactPage() {
       } else {
         alert('Failed to submit enquiry. Please try again.');
       }
-    } catch (err) {
+    } catch {
       alert('Error submitting enquiry.');
     } finally {
       setSubmitting(false);
@@ -38,38 +38,40 @@ export default function ContactPage() {
     <>
       <section className="hero-ambient-mesh text-white py-5 position-relative overflow-hidden border-bottom border-success border-opacity-25">
         <div className="container position-relative py-3">
-          <span className="badge bg-warning text-dark px-3 py-2 rounded-pill mb-2 fw-bold">DIRECT FARM SUPPORT</span>
-          <h1 className="display-4 fw-bold">Contact Eathamozhi Farm</h1>
-          <p className="lead mb-0">We are here to answer your questions about coconut varieties, soil preparation, and bulk sapling orders.</p>
+          <span className="badge-gi-pill mb-2">
+            <i className="bi bi-headset"></i> DIRECT FARM SUPPORT
+          </span>
+          <h1 className="display-4 fw-bold font-heading mb-2">Contact Eathamozhi Farm</h1>
+          <p className="lead mb-0 opacity-90">We are here to answer your questions about coconut varieties, soil preparation, and bulk sapling orders.</p>
         </div>
       </section>
 
-      <section className="py-5 bg-light">
+      <section className="py-5 surface-ivory">
         <div className="container">
           <div className="row g-4">
             
             <div className="col-md-5">
-              <div className="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white d-flex flex-column justify-content-between">
+              <div className="card-botanical p-4 h-100 bg-white d-flex flex-column justify-content-between">
                 <div>
-                  <h4 className="fw-bold text-dark mb-3"><i className="bi bi-geo-alt-fill me-2 text-success"></i> Farm Location</h4>
-                  <p className="text-secondary small mb-4">
-                    Eathamozhi Village, Kanyakumari District,<br />
-                    Tamil Nadu, India - 629501
+                  <h4 className="fw-bold text-dark mb-3 font-heading"><i className="bi bi-geo-alt-fill me-2 text-success"></i> Farm Location</h4>
+                  <p className="text-secondary small mb-4 lh-lg">
+                    Eathamozhi Village, Agastheeswaram Taluk,<br />
+                    Kanyakumari District, Tamil Nadu, India - 629501
+                  </p>
+                </div>
+
+                <div className="p-3 rounded-4 border mb-4" style={{ background: '#faf9f5' }}>
+                  <h6 className="fw-bold text-dark mb-2 font-heading">Phone &amp; WhatsApp</h6>
+                  <p className="text-secondary small mb-1 tabular-nums">
+                    <i className="bi bi-telephone me-2 text-success"></i> {process.env.NEXT_PUBLIC_FARM_PHONE || '+91 94868 80641'}
+                  </p>
+                  <p className="text-secondary small mb-0 tabular-nums">
+                    <i className="bi bi-whatsapp me-2 text-success"></i> {process.env.NEXT_PUBLIC_FARM_PHONE || '+91 94868 80641'}
                   </p>
                 </div>
 
                 <div className="mb-4">
-                  <h6 className="fw-bold text-dark mb-1">Phone & WhatsApp</h6>
-                  <p className="text-secondary small mb-1">
-                    <i className="bi bi-telephone me-1 text-success"></i> {process.env.NEXT_PUBLIC_FARM_PHONE || '+91 94868 80641'}
-                  </p>
-                  <p className="text-secondary small">
-                    <i className="bi bi-whatsapp me-1 text-success"></i> {process.env.NEXT_PUBLIC_FARM_PHONE || '+91 94868 80641'}
-                  </p>
-                </div>
-
-                <div className="mb-4">
-                  <h6 className="fw-bold text-dark mb-2">Connect With Us</h6>
+                  <h6 className="fw-bold text-dark mb-2 font-heading">Connect With Us</h6>
                   <div className="d-flex flex-wrap gap-2">
                     <a 
                       href={process.env.NEXT_PUBLIC_FACEBOOK_URL || "https://www.facebook.com/share/1Fg7jUCXNM/"} 
@@ -78,7 +80,7 @@ export default function ContactPage() {
                       className="contact-social-link facebook"
                       title="Follow us on Facebook"
                     >
-                      <span className="footer-social-icon" style={{ width: '24px', height: '24px', fontSize: '0.75rem' }}>
+                      <span className="footer-social-icon bg-primary" style={{ width: '24px', height: '24px', fontSize: '0.75rem' }}>
                         <i className="bi bi-facebook"></i>
                       </span>
                       <span>Facebook</span>
@@ -90,7 +92,7 @@ export default function ContactPage() {
                       className="contact-social-link instagram"
                       title="Follow us on Instagram"
                     >
-                      <span className="footer-social-icon" style={{ width: '24px', height: '24px', fontSize: '0.75rem' }}>
+                      <span className="footer-social-icon bg-danger" style={{ width: '24px', height: '24px', fontSize: '0.75rem' }}>
                         <i className="bi bi-instagram"></i>
                       </span>
                       <span>Instagram</span>
@@ -102,7 +104,7 @@ export default function ContactPage() {
                       className="contact-social-link youtube"
                       title="Watch us on YouTube"
                     >
-                      <span className="footer-social-icon" style={{ width: '24px', height: '24px', fontSize: '0.75rem' }}>
+                      <span className="footer-social-icon bg-danger" style={{ width: '24px', height: '24px', fontSize: '0.75rem' }}>
                         <i className="bi bi-youtube"></i>
                       </span>
                       <span>YouTube</span>
@@ -115,13 +117,13 @@ export default function ContactPage() {
                     href={`https://wa.me/${process.env.NEXT_PUBLIC_FARM_WHATSAPP || '919486880641'}`} 
                     target="_blank" 
                     rel="noreferrer" 
-                    className="btn btn-success fw-bold py-2"
+                    className="btn-emerald py-2 text-decoration-none"
                   >
-                    <i className="bi bi-whatsapp me-1"></i> WhatsApp Us Directly
+                    <i className="bi bi-whatsapp"></i> WhatsApp Us Directly
                   </a>
                   <a 
                     href={`tel:${(process.env.NEXT_PUBLIC_FARM_PHONE || '+91 94868 80641').replace(/\s+/g, '')}`} 
-                    className="btn btn-outline-dark fw-bold py-2"
+                    className="btn btn-outline-dark fw-bold py-2 rounded-3"
                   >
                     <i className="bi bi-telephone-fill me-1"></i> Call Us Now
                   </a>
@@ -130,11 +132,12 @@ export default function ContactPage() {
             </div>
 
             <div className="col-md-7">
-              <div className="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
-                <h4 className="fw-bold text-dark mb-3"><i className="bi bi-envelope-paper me-2 text-success"></i> Send Farm Enquiry</h4>
+              <div className="card-botanical p-4 p-md-5 h-100 bg-white">
+                <h4 className="fw-bold text-dark mb-1 font-heading"><i className="bi bi-envelope-paper me-2 text-success"></i> Send Farm Enquiry</h4>
+                <p className="text-muted small mb-4">Share your location and sapling count—our farm team will reply promptly.</p>
                 
                 {submitted && (
-                  <div className="alert alert-success rounded-4 p-3 mb-4">
+                  <div className="alert alert-success rounded-4 p-3 mb-4 animate-fade-in">
                     <i className="bi bi-check-circle-fill me-2"></i>
                     <strong>Enquiry Received!</strong> Our farm admin team will call/WhatsApp you shortly.
                   </div>
@@ -165,7 +168,7 @@ export default function ContactPage() {
                       />
                     </div>
                     <div className="col-12">
-                      <label className="form-label small fw-bold">District & Location</label>
+                      <label className="form-label small fw-bold">District &amp; Location</label>
                       <input 
                         type="text" 
                         className="form-control" 
@@ -185,9 +188,9 @@ export default function ContactPage() {
                         onChange={e => setFormData({ ...formData, message: e.target.value })}
                       ></textarea>
                     </div>
-                    <div className="col-12">
-                      <button type="submit" className="btn btn-success btn-lg fw-bold w-100" disabled={submitting}>
-                        {submitting ? 'Submitting...' : 'Submit Enquiry'} <i className="bi bi-send ms-1"></i>
+                    <div className="col-12 pt-2">
+                      <button type="submit" className="btn-emerald w-100 py-3" disabled={submitting}>
+                        {submitting ? 'Submitting...' : 'Submit Enquiry'} <i className="bi bi-send"></i>
                       </button>
                     </div>
                   </div>

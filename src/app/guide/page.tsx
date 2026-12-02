@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import PatternVisualizer from '@/components/PatternVisualizer';
 
 const articles = [
@@ -162,40 +162,72 @@ const articles = [
 
 export default function FarmingGuidePage() {
   const [selectedArticle, setSelectedArticle] = useState<typeof articles[0] | null>(null);
+  const [categoryFilter, setCategoryFilter] = useState<string>('All');
+
+  const categories = ['All', ...Array.from(new Set(articles.map(a => a.category)))];
+  const filteredArticles = categoryFilter === 'All' ? articles : articles.filter(a => a.category === categoryFilter);
+
+  useEffect(() => {
+    if (!selectedArticle) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedArticle(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selectedArticle]);
 
   return (
     <>
-      <section className="hero-ambient-mesh text-white py-5 position-relative overflow-hidden border-bottom border-success border-opacity-25">
+      <section className="hero-ambient-mesh text-white py-5 position-relative overflow-hidden border-bottom border-success border-opacity-25 text-center">
         <div className="container position-relative py-3">
-          <span className="badge bg-warning text-dark px-3 py-2 rounded-pill mb-2 fw-bold">FARM KNOWLEDGE</span>
-          <h1 className="display-4 fw-bold">Coconut Farming Guide</h1>
-          <p className="lead mx-auto" style={{ maxWidth: '700px' }}>
+          <span className="badge-gi-pill mb-2">
+            <i className="bi bi-book-half"></i> FARM KNOWLEDGE
+          </span>
+          <h1 className="display-4 fw-bold font-heading mb-2">Coconut Farming Guide</h1>
+          <p className="lead mx-auto opacity-90" style={{ maxWidth: '700px' }}>
             Practical, field-tested guidance from our farm team to help your saplings achieve maximum health and early yield.
           </p>
         </div>
       </section>
 
-      <section className="py-5 bg-light">
+      <section className="py-5 surface-ivory">
         <div className="container">
+          {/* Category Filter Pills */}
+          <div className="d-flex flex-wrap justify-content-center gap-2 mb-4">
+            {categories.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setCategoryFilter(cat)}
+                className={`btn btn-sm rounded-pill px-3 py-2 fw-semibold transition-all ${
+                  categoryFilter === cat ? 'btn-success shadow-sm' : 'btn-outline-secondary bg-white'
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+
           <div className="row g-4">
-            {articles.map((art, idx) => (
+            {filteredArticles.map((art, idx) => (
               <div key={idx} className="col-md-6 col-lg-4">
-                <div className="card border-0 shadow-sm rounded-4 h-100 p-4 bg-white d-flex flex-column justify-content-between">
+                <div className="card-botanical h-100 p-4 d-flex flex-column justify-content-between">
                   <div>
-                    <div className="d-flex justify-content-between align-items-center mb-2">
-                      <span className="badge bg-success-subtle text-success border border-success">{art.category}</span>
-                      <small className="text-muted">{art.readTime}</small>
+                    <div className="d-flex justify-content-between align-items-center mb-3">
+                      <span className="badge rounded-pill bg-success-subtle text-success border border-success border-opacity-25 px-3 py-1">{art.category}</span>
+                      <small className="text-muted extra-small"><i className="bi bi-clock me-1"></i>{art.readTime}</small>
                     </div>
-                    <div className="mb-2">
-                      <i className={`bi ${art.icon} fs-3 text-success opacity-75`}></i>
+                    <div className="rounded-3 bg-success bg-opacity-10 text-success d-inline-flex align-items-center justify-content-center mb-3" style={{ width: '48px', height: '48px' }}>
+                      <i className={`bi ${art.icon} fs-4`}></i>
                     </div>
-                    <h5 className="fw-bold text-dark mb-2">{art.title}</h5>
-                    <p className="text-secondary small mb-3">{art.summary}</p>
+                    <h5 className="fw-bold text-dark mb-2 font-heading">{art.title}</h5>
+                    <p className="text-secondary small mb-3 lh-lg">{art.summary}</p>
                   </div>
                   <div className="pt-3 border-top d-flex justify-content-between align-items-center">
                     <span className="text-muted extra-small">By Eathamozhi Farm Team</span>
                     <button
-                      className="btn btn-sm btn-success fw-bold"
+                      type="button"
+                      className="btn btn-sm btn-success fw-bold rounded-pill px-3"
                       onClick={() => setSelectedArticle(art)}
                     >
                       <i className="bi bi-book-open me-1"></i> Read Guide
@@ -207,12 +239,12 @@ export default function FarmingGuidePage() {
           </div>
 
           {/* Plantation Layout Visualizer Card */}
-          <div className="card border-0 shadow-sm rounded-4 p-4 p-md-5 mt-5 bg-white">
+          <div className="card-botanical p-4 p-md-5 mt-5 bg-white">
             <div className="text-center mb-4">
-              <span className="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-3 py-1 rounded-pill fw-bold">
-                <i className="bi bi-diagram-3-fill me-1"></i> FIELD GEOMETRY &amp; SPACING GUIDE
+              <span className="badge-farm-pill mb-2">
+                <i className="bi bi-diagram-3-fill"></i> FIELD GEOMETRY &amp; SPACING GUIDE
               </span>
-              <h3 className="fw-bold text-dark mt-2 mb-2">Planting Pattern Visual Guide: Triangular vs Square</h3>
+              <h3 className="fw-bold text-dark mt-1 mb-2 font-heading">Planting Pattern Visual Guide: Triangular vs Square</h3>
               <p className="text-secondary small mx-auto" style={{ maxWidth: '650px' }}>
                 Compare the field geometry, spacing dimensions, and palm population per acre between the two standard coconut planting systems.
               </p>
@@ -221,10 +253,10 @@ export default function FarmingGuidePage() {
             <PatternVisualizer showComparison={true} />
           </div>
 
-          <div className="card border-0 shadow-sm rounded-4 p-4 mt-4 bg-white text-center">
-            <h4 className="fw-bold text-dark mb-2">Have a specific soil, layout, or planting question?</h4>
-            <p className="text-secondary mb-3">Our farm experts are available to guide you on pit digging, manure mixing, and grove orientation.</p>
-            <a href="https://wa.me/919486880641?text=Hello%20Eathamozhi%20Farm,%20I%20have%20a%20question%20regarding%20plantation%20spacing%20patterns" target="_blank" rel="noreferrer" className="btn btn-success fw-bold d-inline-flex align-items-center gap-2 mx-auto">
+          <div className="card-botanical p-4 p-md-5 mt-4 bg-white text-center">
+            <h4 className="fw-bold text-dark mb-2 font-heading">Have a specific soil, layout, or planting question?</h4>
+            <p className="text-secondary mb-4 mx-auto" style={{ maxWidth: '580px' }}>Our farm experts are available to guide you on pit digging, manure mixing, and grove orientation.</p>
+            <a href="https://wa.me/919486880641?text=Hello%20Eathamozhi%20Farm,%20I%20have%20a%20question%20regarding%20plantation%20spacing%20patterns" target="_blank" rel="noreferrer" className="btn-emerald text-decoration-none d-inline-flex align-items-center gap-2">
               <i className="bi bi-whatsapp fs-5"></i> Ask Farm Expert on WhatsApp
             </a>
           </div>
@@ -234,17 +266,19 @@ export default function FarmingGuidePage() {
       {/* Full-Screen Article Reader Modal */}
       {selectedArticle && (
         <div
-          className="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-start justify-content-center"
-          style={{ background: 'rgba(0,0,0,0.7)', zIndex: 1055, overflowY: 'auto', paddingTop: '3rem', paddingBottom: '3rem' }}
+          className="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-start justify-content-center animate-fade-in"
+          style={{ background: 'rgba(2, 19, 13, 0.78)', backdropFilter: 'blur(6px)', zIndex: 1055, overflowY: 'auto', paddingTop: '2.5rem', paddingBottom: '3rem' }}
           onClick={(e) => { if (e.target === e.currentTarget) setSelectedArticle(null); }}
         >
-          <div className="card border-0 shadow-lg rounded-4 bg-white" style={{ maxWidth: '780px', width: '95%' }}>
-            {/* Modal Header */}
-            <div className="card-header bg-success text-white rounded-top-4 p-4 border-0">
+          <div className="card border-0 shadow-lg rounded-4 bg-white overflow-hidden" style={{ maxWidth: '780px', width: '95%' }}>
+            <div
+              className="text-white p-4 border-0"
+              style={{ background: 'linear-gradient(135deg, #032217 0%, #0a6e4e 100%)' }}
+            >
               <div className="d-flex justify-content-between align-items-start gap-3">
                 <div>
-                  <span className="badge bg-white text-success fw-bold mb-2">{selectedArticle.category}</span>
-                  <h3 className="fw-bold mb-1">{selectedArticle.title}</h3>
+                  <span className="badge rounded-pill bg-white text-success fw-bold mb-2">{selectedArticle.category}</span>
+                  <h3 className="fw-bold mb-1 font-heading">{selectedArticle.title}</h3>
                   <small className="opacity-75">
                     <i className="bi bi-clock me-1"></i>{selectedArticle.readTime} &nbsp;|&nbsp;
                     <i className="bi bi-calendar3 me-1"></i>{selectedArticle.date} &nbsp;|&nbsp;
@@ -252,23 +286,24 @@ export default function FarmingGuidePage() {
                   </small>
                 </div>
                 <button
+                  type="button"
                   className="btn btn-sm btn-outline-light rounded-circle fw-bold flex-shrink-0"
-                  style={{ width: '32px', height: '32px', padding: 0 }}
+                  style={{ width: '34px', height: '34px', padding: 0 }}
                   onClick={() => setSelectedArticle(null)}
+                  aria-label="Close reader"
                 >✕</button>
               </div>
             </div>
 
-            {/* Modal Body */}
             <div className="card-body p-4 p-md-5">
-              <p className="text-secondary mb-4 fst-italic border-start border-success ps-3">
+              <p className="text-secondary mb-4 fst-italic border-start border-success border-3 ps-3">
                 {selectedArticle.summary}
               </p>
 
               {selectedArticle.content.map((section, i) => (
                 <div key={i} className="mb-4">
-                  <h5 className="fw-bold text-dark mb-2">{section.heading}</h5>
-                  <p className="text-secondary" style={{ whiteSpace: 'pre-line', lineHeight: '1.75' }}>
+                  <h5 className="fw-bold text-dark mb-2 font-heading">{section.heading}</h5>
+                  <p className="text-secondary" style={{ whiteSpace: 'pre-line', lineHeight: '1.8' }}>
                     {section.body}
                   </p>
                   {i < selectedArticle.content.length - 1 && (
@@ -277,8 +312,8 @@ export default function FarmingGuidePage() {
                 </div>
               ))}
 
-              <div className="mt-4 p-3 rounded-3 bg-success bg-opacity-10 border border-success border-opacity-25 text-center">
-                <p className="mb-2 text-dark fw-semibold">
+              <div className="mt-4 p-4 rounded-4 text-center" style={{ background: '#eefaf4', border: '1px solid rgba(10, 110, 78, 0.2)' }}>
+                <p className="mb-3 text-dark fw-semibold">
                   <i className="bi bi-patch-question-fill text-success me-2"></i>
                   Have a question about this topic?
                 </p>
@@ -286,19 +321,19 @@ export default function FarmingGuidePage() {
                   href={`https://wa.me/919486880641?text=Hello%20Eathamozhi%20Farm%20Team,%20I%20have%20a%20question%20about%20%22${encodeURIComponent(selectedArticle.title)}%22`}
                   target="_blank"
                   rel="noreferrer"
-                  className="btn btn-success fw-bold"
+                  className="btn-emerald text-decoration-none"
                 >
-                  <i className="bi bi-whatsapp me-2"></i> Ask on WhatsApp
+                  <i className="bi bi-whatsapp"></i> Ask on WhatsApp
                 </a>
               </div>
             </div>
 
-            <div className="card-footer bg-light rounded-bottom-4 border-0 p-3 d-flex justify-content-between align-items-center">
+            <div className="card-footer bg-light border-top p-3 px-4 d-flex justify-content-between align-items-center">
               <small className="text-muted">
                 <i className="bi bi-shield-check text-success me-1"></i>
                 Field-verified by Eathamozhi Farm, Kanyakumari
               </small>
-              <button className="btn btn-outline-secondary btn-sm" onClick={() => setSelectedArticle(null)}>
+              <button type="button" className="btn btn-outline-secondary btn-sm rounded-pill px-3" onClick={() => setSelectedArticle(null)}>
                 Close
               </button>
             </div>

@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import './globals.css';
-import Link from 'next/link';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import AnalyticsTracker from '@/components/AnalyticsTracker';
@@ -45,21 +44,21 @@ export const metadata: Metadata = {
     title: 'Eathamozhi Coconut Farm | Certified Coconut Seedlings & Saplings',
     description: 'Mainland India’s only GI-Tagged coconut cultivar. Buy authentic coconut seedlings online directly from the farmer.',
   },
-    robots: {
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
       index: true,
       follow: true,
-      googleBot: {
-        index: true,
-        follow: true,
-        'max-video-preview': -1,
-        'max-image-preview': 'large',
-        'max-snippet': -1,
-      },
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
     },
-    verification: {
-      google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
-    },
-  };
+  },
+  verification: {
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
+  },
+};
 
 export default function RootLayout({
   children,
@@ -129,7 +128,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="bg-light">
+      <body className="surface-ivory">
         <ExternalAnalytics />
         <LanguageProvider>
           <AnalyticsTracker />
@@ -141,17 +140,29 @@ export default function RootLayout({
             {children}
           </main>
 
-          {/* Desktop Floating WhatsApp Assistant Button */}
+          {/* Desktop Floating WhatsApp Assistant Pill */}
           <a 
             href={`https://wa.me/${farmWhatsApp}?text=Hello%20Eathamozhi%20Farm,%20I%20have%20a%20question%20about%20your%20coconut%20seedlings%20and%20saplings.`}
             target="_blank"
             rel="noreferrer"
-            className="d-none d-md-flex position-fixed bottom-0 end-0 m-4 z-3 btn btn-success rounded-pill shadow-lg align-items-center gap-2 px-3 py-2 border border-white border-opacity-25 hover-lift"
-            style={{ background: '#25D366' }}
+            className="d-none d-md-flex position-fixed bottom-0 end-0 m-4 z-3 rounded-pill shadow-lg align-items-center gap-2 px-3 py-2 text-decoration-none hover-lift no-print"
+            style={{
+              background: 'linear-gradient(135deg, #16a34a 0%, #22c55e 100%)',
+              border: '1px solid rgba(255, 255, 255, 0.28)',
+              boxShadow: '0 10px 28px rgba(22, 163, 74, 0.38)',
+            }}
             title="Direct WhatsApp Farmer Helpline"
           >
-            <i className="bi bi-whatsapp fs-5 text-white"></i>
-            <span className="fw-bold text-white small">Farmer Helpline</span>
+            <span
+              className="rounded-circle bg-white bg-opacity-25 d-inline-flex align-items-center justify-content-center"
+              style={{ width: '30px', height: '30px' }}
+            >
+              <i className="bi bi-whatsapp fs-6 text-white"></i>
+            </span>
+            <div className="lh-1 pe-1">
+              <span className="fw-bold text-white d-block" style={{ fontSize: '0.82rem' }}>Farmer Helpline</span>
+              <span className="text-white opacity-75 d-block" style={{ fontSize: '0.68rem' }}>Chat on WhatsApp</span>
+            </div>
           </a>
 
           {/* Premium Dark Forest Footer */}
