@@ -217,7 +217,7 @@ ${displayAddr}
                 <small className="text-muted d-block fw-bold mb-2"><i className="bi bi-camera me-1 text-success"></i> Payment Screenshot Attached</small>
                 <img src={displayScreenshot} alt="Payment Receipt" className="img-fluid rounded-3 border mb-2 shadow-sm" style={{ maxHeight: '220px' }} />
                 <div className="alert alert-success border-success mt-2 mb-0 py-2 px-3 rounded-3 small">
-                  <i className="bi bi-cloud-check-fill text-success me-1"></i> Uploaded receipts are saved directly to Cloudinary storage for admin approval. The receipts will be reviewed and approved by farm admin.
+                  <i className="bi bi-check-circle-fill text-success me-1"></i> Payment receipt saved. The receipt will be reviewed and approved by farm admin.
                 </div>
               </div>
             )}

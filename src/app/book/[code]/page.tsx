@@ -159,7 +159,7 @@ export default function BookingFlowPage({
           const cloudUrl = data.url || data.urls[0];
           setScreenshotUrl(cloudUrl);
         } else {
-          alert(data.error || 'Failed to upload screenshot to cloud storage. Please try again.');
+          alert(data.error || 'Failed to upload payment receipt. Please try again.');
           setPreviewUrl('');
           setScreenshotUrl('');
         }
@@ -921,7 +921,7 @@ Please confirm our order and dispatch details. Thank you!`;
                       {uploadingScreenshot && (
                         <div className="d-flex align-items-center gap-2 text-primary small py-1">
                           <span className="spinner-border spinner-border-sm" role="status"></span>
-                          <span>Uploading receipt to Cloudinary cloud storage...</span>
+                          <span>Saving payment receipt...</span>
                         </div>
                       )}
                       
@@ -936,20 +936,20 @@ Please confirm our order and dispatch details. Thank you!`;
                             />
                             <div>
                               <span className="badge bg-success mb-1">
-                                <i className="bi bi-check-circle-fill me-1"></i> Screenshot Attached
+                                <i className="bi bi-check-circle-fill me-1"></i> Receipt Attached
                               </span>
                               <small className="text-success d-block extra-small fw-semibold">
-                                Payment receipt uploaded successfully
+                                Payment receipt saved
                               </small>
                             </div>
                           </div>
 
                           <div className="alert alert-success border-success mt-2 mb-0 py-2 px-3 rounded-3 small">
                             <div className="d-flex align-items-start gap-2">
-                              <i className="bi bi-cloud-check-fill text-success fs-5 mt-1"></i>
+                              <i className="bi bi-check-circle-fill text-success fs-5 mt-1"></i>
                               <div>
-                                <strong className="d-block text-success">Uploaded receipts are saved directly to Cloudinary storage for admin approval.</strong>
-                                <span className="text-secondary extra-small">The receipts will be reviewed and approved by farm admin.</span>
+                                <strong className="d-block text-success">Payment receipt saved.</strong>
+                                <span className="text-secondary extra-small">Your receipt will be reviewed and approved by farm admin.</span>
                               </div>
                             </div>
                           </div>
@@ -958,7 +958,7 @@ Please confirm our order and dispatch details. Thank you!`;
 
                       {!screenshotUrl && !uploadingScreenshot && (
                         <small className="text-secondary extra-small d-block mt-2">
-                          <i className="bi bi-shield-check me-1 text-success"></i> <strong>Note:</strong> Uploaded receipts are saved directly to Cloudinary storage for admin approval. The receipts will be reviewed and approved by farm admin.
+                          <i className="bi bi-shield-check me-1 text-success"></i> <strong>Note:</strong> Uploaded receipts are saved for verification and will be reviewed and approved by farm admin.
                         </small>
                       )}
                     </div>
@@ -976,9 +976,9 @@ Please confirm our order and dispatch details. Thank you!`;
                     disabled={submitting || uploadingScreenshot}
                   >
                     {submitting ? (
-                      <span><span className="spinner-border spinner-border-sm me-2"></span>Confirming Order...</span>
+                      <span><span className="spinner-border spinner-border-sm me-2"></span>Placing Order...</span>
                     ) : (
-                      <span><i className="bi bi-whatsapp me-2"></i> Submit &amp; Trigger WhatsApp</span>
+                      <span><i className="bi bi-check2-circle me-2"></i> Place Order</span>
                     )}
                   </button>
                 </div>
