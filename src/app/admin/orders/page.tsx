@@ -301,6 +301,7 @@ export default function AdminOrdersPage() {
         id: o.bookingId || o.id,
         name: o.customerName || 'Valued Farmer',
         phone: o.whatsapp || o.mobile || '',
+        receiverMobile: o.mobile || o.whatsapp || '',
         bookingId: o.bookingId,
         batchCode: o.batchCode,
         quantity: o.quantity || 1,
@@ -1150,10 +1151,13 @@ export default function AdminOrdersPage() {
                             const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://eathamozhi-coconut-farm.vercel.app';
                             const trackingLink = `${siteUrl}/tracking?bookingId=${encodeURIComponent(ord.bookingId)}&mobile=${encodeURIComponent(ord.whatsapp || ord.mobile)}`;
 
+                            const receiverMobile = ord.mobile || ord.whatsapp || 'N/A';
+
                             const chatMsg = 
                               `Hello ${ord.customerName},\n\n` +
                               `This is Eathamozhi Coconut Farm regarding your sapling order:\n\n` +
                               `📋 *Booking ID:* ${ord.bookingId}\n` +
+                              `📱 *Receiver Mobile:* ${receiverMobile}\n` +
                               `🌿 *Batch:* ${ord.batchCode}\n` +
                               `🪴 *Saplings:* ${ord.quantity} Saplings\n` +
                               `📦 *Order Type:* ${isPreOrderOrder ? 'Pre-Order (50% Advance Booking)' : 'Complete Order'}\n` +

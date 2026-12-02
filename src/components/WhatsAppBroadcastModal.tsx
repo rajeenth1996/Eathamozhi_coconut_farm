@@ -6,6 +6,7 @@ export interface BroadcastRecipient {
   id: string;
   name: string;
   phone: string;
+  receiverMobile?: string;
   bookingId?: string;
   batchCode?: string;
   quantity?: number;
@@ -41,6 +42,7 @@ export default function WhatsAppBroadcastModal({
     `Greetings from Eathamozhi Coconut Farm! 🌱\n\n` +
     `This is an update regarding your coconut sapling booking #{bookingId} for {quantity} GI-Tagged Eathamozhi Tall saplings (Batch: {batchCode}).\n\n` +
     `Your saplings are thriving with vigorous root collar development and are on schedule.\n` +
+    `📱 Receiver Mobile: {receiverMobile}\n` +
     `📅 Expected Delivery Date: {expectedDelivery}\n` +
     `📦 Fulfillment Status: {status}\n\n` +
     `🔍 Live Order Tracking:\n` +
@@ -84,6 +86,7 @@ export default function WhatsAppBroadcastModal({
         `Greetings from Eathamozhi Coconut Farm! 🌱\n\n` +
         `This is an update regarding your coconut sapling booking #{bookingId} for {quantity} GI-Tagged Eathamozhi Tall saplings (Batch: {batchCode}).\n\n` +
         `Your saplings are thriving with vigorous root collar development and are on schedule.\n` +
+        `📱 Receiver Mobile: {receiverMobile}\n` +
         `📅 Expected Delivery Date: {expectedDelivery}\n` +
         `📦 Fulfillment Status: {status}\n\n` +
         `🔍 Live Order Tracking:\n` +
@@ -98,6 +101,7 @@ export default function WhatsAppBroadcastModal({
         `வணக்கம் / Hello {customerName},\n\n` +
         `Greetings from Eathamozhi Coconut Farm!\n\n` +
         `Regarding your coconut saplings booking #{bookingId} ({quantity} saplings • Batch: {batchCode}):\n` +
+        `📱 Receiver Mobile: {receiverMobile}\n` +
         `💵 Total Order Amount: ₹{totalAmount}\n` +
         `✅ Advance / Paid: ₹{paidAmount}\n` +
         `⚠️ Balance to be Paid: ₹{balanceAmount}\n\n` +
@@ -114,6 +118,7 @@ export default function WhatsAppBroadcastModal({
         `வணக்கம் / Hello {customerName},\n\n` +
         `Great news from Eathamozhi Coconut Farm! 🚚\n\n` +
         `Your {quantity} coconut saplings (Booking #{bookingId}) have been prepared with root-ball moisture protection and scheduled for dispatch.\n\n` +
+        `📱 Receiver Mobile: {receiverMobile}\n` +
         `🚚 Courier / Transport: {courierName}\n` +
         `📅 Expected Arrival: {expectedDelivery}\n` +
         `📍 Delivery Hub / District: {location}\n\n` +
@@ -152,9 +157,13 @@ export default function WhatsAppBroadcastModal({
       ? r.balanceAmount
       : Math.max(0, (r.totalAmount || 0) - (r.paidAmount || 0));
 
+    const receiverMob = r.receiverMobile || r.phone || 'N/A';
+
     return customMessage
       .replace(/{customerName}/g, r.name || 'Valued Farmer')
       .replace(/{name}/g, r.name || 'Valued Farmer')
+      .replace(/{receiverMobile}/g, receiverMob)
+      .replace(/{mobile}/g, receiverMob)
       .replace(/{bookingId}/g, r.bookingId || 'N/A')
       .replace(/{batchCode}/g, r.batchCode || 'Eathamozhi Tall Batch')
       .replace(/{quantity}/g, String(r.quantity || 1))
@@ -314,6 +323,7 @@ export default function WhatsAppBroadcastModal({
                 <div className="d-flex flex-wrap gap-1 mt-1">
                   {[
                     { tag: '{customerName}', label: 'Customer Name' },
+                    { tag: '{receiverMobile}', label: 'Receiver Mobile' },
                     { tag: '{bookingId}', label: 'Booking ID' },
                     { tag: '{batchCode}', label: 'Batch Code' },
                     { tag: '{quantity}', label: 'Sapling Qty' },
