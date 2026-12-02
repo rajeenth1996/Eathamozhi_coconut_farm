@@ -73,15 +73,15 @@ export default function PatternVisualizer({
 
       {/* Dimension Arrow across top */}
       <line x1="105" y1="36" x2="195" y2="36" stroke="#f59e0b" strokeWidth="1.5" markerStart="url(#arrowTri)" markerEnd="url(#arrowTri)" />
-      <text x="150" y="32" fill="#fbbf24" fontSize="11" fontWeight="bold" textAnchor="middle" fontFamily="sans-serif">{spacingDistance} ft</text>
+      <text x="150" y="32" fill="#fbbf24" fontSize="11" fontWeight="bold" textAnchor="middle" fontFamily="'Plus Jakarta Sans', sans-serif">{spacingDistance} ft</text>
 
       {/* Dimension Arrow diagonal */}
       <line x1="195" y1="55" x2="155" y2="115" stroke="#f59e0b" strokeWidth="1.5" markerStart="url(#arrowTri)" markerEnd="url(#arrowTri)" />
-      <text x="195" y="92" fill="#fbbf24" fontSize="11" fontWeight="bold" textAnchor="middle" fontFamily="sans-serif">{spacingDistance} ft</text>
+      <text x="195" y="92" fill="#fbbf24" fontSize="11" fontWeight="bold" textAnchor="middle" fontFamily="'Plus Jakarta Sans', sans-serif">{spacingDistance} ft</text>
 
       {/* Dimension Arrow row distance */}
       <line x1="315" y1="55" x2="315" y2="115" stroke="#60a5fa" strokeWidth="1.2" strokeDasharray="3 2" />
-      <text x="350" y="88" fill="#93c5fd" fontSize="9.5" textAnchor="middle" fontFamily="sans-serif">{(spacingDistance * 0.866).toFixed(1)} ft row</text>
+      <text x="350" y="88" fill="#93c5fd" fontSize="9.5" textAnchor="middle" fontFamily="'Plus Jakarta Sans', sans-serif">{(spacingDistance * 0.866).toFixed(1)} ft row</text>
 
       {/* Row 1 Palms (Y=50) */}
       {[100, 200, 300].map((x, i) => (
@@ -108,7 +108,7 @@ export default function PatternVisualizer({
       ))}
 
       {/* Legend / Stagger Callout */}
-      <text x="200" y="222" fill="#a7f3d0" fontSize="11" fontWeight="600" textAnchor="middle" fontFamily="sans-serif">
+      <text x="200" y="222" fill="#a7f3d0" fontSize="11" fontWeight="600" textAnchor="middle" fontFamily="'Plus Jakarta Sans', sans-serif">
         Alternate rows staggered by {(spacingDistance / 2).toFixed(1)} ft &bull; Equilateral Triangles
       </text>
     </svg>
@@ -177,15 +177,15 @@ export default function PatternVisualizer({
 
       {/* Dimension Arrow horizontal */}
       <line x1="105" y1="36" x2="195" y2="36" stroke="#f59e0b" strokeWidth="1.5" markerStart="url(#arrowSq)" markerEnd="url(#arrowSq)" />
-      <text x="150" y="32" fill="#fbbf24" fontSize="11" fontWeight="bold" textAnchor="middle" fontFamily="sans-serif">{spacingDistance} ft</text>
+      <text x="150" y="32" fill="#fbbf24" fontSize="11" fontWeight="bold" textAnchor="middle" fontFamily="'Plus Jakarta Sans', sans-serif">{spacingDistance} ft</text>
 
       {/* Dimension Arrow vertical */}
       <line x1="86" y1="55" x2="86" y2="115" stroke="#f59e0b" strokeWidth="1.5" markerStart="url(#arrowSq)" markerEnd="url(#arrowSq)" />
-      <text x="70" y="88" fill="#fbbf24" fontSize="11" fontWeight="bold" textAnchor="middle" fontFamily="sans-serif">{spacingDistance} ft</text>
+      <text x="70" y="88" fill="#fbbf24" fontSize="11" fontWeight="bold" textAnchor="middle" fontFamily="'Plus Jakarta Sans', sans-serif">{spacingDistance} ft</text>
 
       {/* Straight Intercropping Alleys Note */}
       <line x1="315" y1="40" x2="315" y2="200" stroke="#38bdf8" strokeWidth="1.2" strokeDasharray="3 2" />
-      <text x="352" y="125" fill="#bae6fd" fontSize="9.5" textAnchor="middle" fontFamily="sans-serif">Straight alley</text>
+      <text x="352" y="125" fill="#bae6fd" fontSize="9.5" textAnchor="middle" fontFamily="'Plus Jakarta Sans', sans-serif">Straight alley</text>
 
       {/* Row 1 Palms (Y=50) */}
       {[100, 200, 300].map((x, i) => (
@@ -212,7 +212,7 @@ export default function PatternVisualizer({
       ))}
 
       {/* Legend / Square Grid Callout */}
-      <text x="200" y="222" fill="#bfdbfe" fontSize="11" fontWeight="600" textAnchor="middle" fontFamily="sans-serif">
+      <text x="200" y="222" fill="#bfdbfe" fontSize="11" fontWeight="600" textAnchor="middle" fontFamily="'Plus Jakarta Sans', sans-serif">
         Orthogonal 90&deg; Grid &bull; {spacingDistance} ft &times; {spacingDistance} ft straight alleys
       </text>
     </svg>

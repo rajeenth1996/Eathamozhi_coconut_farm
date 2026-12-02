@@ -19,11 +19,10 @@ export default function BookingFlowPage({
   const [loading, setLoading] = useState(true);
   const [step, setStep] = useState<number>(1);
   const [submitting, setSubmitting] = useState(false);
+  const [copiedUpi, setCopiedUpi] = useState(false);
 
-  // Default expected delivery date: 7 days from today
   const defaultDeliveryDate = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
 
-  // Form State
   const [quantity, setQuantity] = useState<number>(10);
   const [isPreOrder, setIsPreOrder] = useState<boolean>(false);
   const [courierOption, setCourierOption] = useState<'MSS Parcel Service' | 'Self Pickup (Farm Direct - Eathamozhi)' | 'Other'>('MSS Parcel Service');
@@ -45,7 +44,6 @@ export default function BookingFlowPage({
     agreeTerms: true
   });
 
-  // Payment Screenshot State
   const [screenshotFile, setScreenshotFile] = useState<File | null>(null);
   const [screenshotUrl, setScreenshotUrl] = useState<string>('');
   const [previewUrl, setPreviewUrl] = useState<string>('');
@@ -62,10 +60,16 @@ export default function BookingFlowPage({
         setBatch(data);
         if (data.availableQuantity !== undefined) {
           const avail = Math.max(0, Number(data.availableQuantity) || 0);
-          if (avail > 0 && quantity > avail) {
-            setQuantity(avail);
-          } else if (avail === 0) {
+          const urlQtyParam = typeof window !== 'undefined'
+            ? parseInt(new URLSearchParams(window.location.search).get('qty') || '', 10)
+            : NaN;
+
+          if (avail === 0) {
             setQuantity(0);
+          } else if (!isNaN(urlQtyParam) && urlQtyParam > 0) {
+            setQuantity(Math.min(avail, urlQtyParam));
+          } else if (avail > 0 && quantity > avail) {
+            setQuantity(avail);
           }
         }
         setLoading(false);
@@ -74,10 +78,11 @@ export default function BookingFlowPage({
 
   if (loading) {
     return (
-      <div className="text-center py-5">
-        <div className="spinner-border text-success" role="status">
+      <div className="surface-ivory py-5 text-center" style={{ minHeight: '60vh' }}>
+        <div className="spinner-border text-success mb-3" role="status">
           <span className="visually-hidden">Loading...</span>
         </div>
+        <p className="text-muted small">Loading batch stock and booking console...</p>
       </div>
     );
   }
@@ -86,7 +91,7 @@ export default function BookingFlowPage({
     return (
       <div className="container py-5 text-center">
         <h3>Batch Not Found</h3>
-        <Link href="/batches" className="btn btn-success mt-3">Back to Batches</Link>
+        <Link href="/batches" className="btn-emerald mt-3 text-decoration-none">Back to Batches</Link>
       </div>
     );
   }
@@ -97,12 +102,10 @@ export default function BookingFlowPage({
   const deliveryCharge = isSelfPickup ? 0 : (quantity >= 50 ? 0 : 250);
   const totalAmount = subtotal + deliveryCharge;
 
-  // Pre-order calculations: half (50%) of total amount
   const advanceAmount = isPreOrder ? Math.round(totalAmount / 2) : totalAmount;
   const balanceAmount = isPreOrder ? (totalAmount - advanceAmount) : 0;
   const amountToPayNow = advanceAmount;
 
-  // UPI Details requested by user (configurable via .env / .env.local)
   const upiId = process.env.NEXT_PUBLIC_UPI_ID || 'rajeenth1@ybl';
   const displayName = process.env.NEXT_PUBLIC_UPI_DISPLAY_NAME || 'eathamozhi coconut farm';
   const billNotePrefix = process.env.NEXT_PUBLIC_UPI_BILL_NOTE_PREFIX || 'Coconut order';
@@ -112,6 +115,15 @@ export default function BookingFlowPage({
   
   const upiUri = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(displayName)}&am=${amountToPayNow}&tn=${encodeURIComponent(billNote)}&cu=INR`;
   const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(upiUri)}`;
+
+  const handleCopyUpi = () => {
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      navigator.clipboard.writeText(upiId).then(() => {
+        setCopiedUpi(true);
+        setTimeout(() => setCopiedUpi(false), 2000);
+      }).catch(() => {});
+    }
+  };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
@@ -124,7 +136,6 @@ export default function BookingFlowPage({
       setScreenshotFile(file);
       setUploadingScreenshot(true);
 
-      // Local preview immediately for responsive UI
       const localPreview = URL.createObjectURL(file);
       setPreviewUrl(localPreview);
 
@@ -152,7 +163,7 @@ export default function BookingFlowPage({
           setPreviewUrl('');
           setScreenshotUrl('');
         }
-      } catch (err) {
+      } catch {
         alert('Network error while uploading payment screenshot. Please try again.');
         setPreviewUrl('');
         setScreenshotUrl('');
@@ -232,7 +243,6 @@ export default function BookingFlowPage({
         const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://eathamozhi-coconut-farm.vercel.app';
         const trackingLink = `${siteUrl}/tracking?bookingId=${encodeURIComponent(data.bookingId)}&mobile=${encodeURIComponent(formData.mobile)}`;
 
-        // Compose Pre-filled WhatsApp Message with Order Type, Balance Amount and Live Tracking Link
         const whatsappMsg = 
 `🌴 *NEW SAPLING ORDER - EATHAMOZHI COCONUT FARM*
 
@@ -262,14 +272,12 @@ Please confirm our order and dispatch details. Thank you!`;
         const farmWhatsApp = process.env.NEXT_PUBLIC_FARM_WHATSAPP || '919486880641';
         const waUrl = `https://wa.me/${farmWhatsApp}?text=${encodedWa}`;
 
-        // Trigger WhatsApp directly in new window / app
         try {
           window.open(waUrl, '_blank');
-        } catch (e) {
+        } catch {
           window.location.href = waUrl;
         }
 
-        // Navigate to confirmation screen
         const queryParams = new URLSearchParams({
           name: formData.customerName,
           qty: quantity.toString(),
@@ -290,72 +298,94 @@ Please confirm our order and dispatch details. Thank you!`;
         alert(data.error || 'Failed to place booking');
         setSubmitting(false);
       }
-    } catch (err) {
+    } catch {
       alert('Network error. Please try again.');
       setSubmitting(false);
     }
   };
 
+  const stepItems = [
+    { num: 1, label: isTamil ? 'கன்றுகள் & முன்பணம்' : 'Quantity & Mode' },
+    { num: 2, label: isTamil ? 'முகவரி விவரங்கள்' : 'Delivery Details' },
+    { num: 3, label: isTamil ? 'UPI கட்டணம்' : 'UPI QR & Confirm' }
+  ];
+
   return (
     <>
-      <section className="bg-dark text-white py-4">
+      <section className="hero-ambient-mesh text-white py-4 py-md-5 border-bottom border-success border-opacity-25">
         <div className="container">
-          <span className="badge bg-success mb-1">
-            {isTamil ? 'எளிய 3-படி முன்பதிவு' : 'EASY 3-STEP BOOKING'}
+          <span className="badge-farm-pill mb-2">
+            <i className="bi bi-bag-check-fill"></i> {isTamil ? 'எளிய 3-படி முன்பதிவு' : 'EASY 3-STEP BOOKING'}
           </span>
-          <h2 className="fw-bold mb-1 text-light">
+          <h2 className="fw-bold mb-2 text-white font-heading">
             {isTamil ? 'தென்னங்கன்றுகள் முன்பதிவு' : 'Booking'} {batch.name || `Batch ${batch.batchCode}`}
           </h2>
-          <div className="text-white-50 extra-small d-flex flex-wrap align-items-center gap-2">
-            <span className="badge bg-light text-dark font-monospace fw-bold px-2 py-1 shadow-sm border border-white">
+          <div className="text-light opacity-90 extra-small d-flex flex-wrap align-items-center gap-2">
+            <span className="badge rounded-pill bg-white text-dark font-monospace fw-bold px-3 py-1 shadow-sm">
               Batch ID: {batch.batchCode}
             </span>
-            <span>{isTamil ? 'வயது' : 'Age'}: <strong className="text-light">{batch.age || getSaplingMetrics(batch.seededDate).age}</strong></span>
-            &bull;
-            <span>{isTamil ? 'உயரம்' : 'Height'}: <strong className="text-light">{batch.height || getSaplingMetrics(batch.seededDate).height}</strong></span>
+            <span>{isTamil ? 'வயது' : 'Age'}: <strong className="text-white">{batch.age || getSaplingMetrics(batch.seededDate).age}</strong></span>
+            <span>&bull;</span>
+            <span>{isTamil ? 'உயரம்' : 'Height'}: <strong className="text-white">{batch.height || getSaplingMetrics(batch.seededDate).height}</strong></span>
+            <span>&bull;</span>
+            <span className="tabular-nums">{isTamil ? 'இருப்பு' : 'Available'}: <strong className="text-warning">{batch.availableQuantity}</strong></span>
           </div>
         </div>
       </section>
 
-      <section className="py-5 bg-light">
-        <div className="container" style={{ maxWidth: '850px' }}>
+      <section className="py-5 surface-ivory">
+        <div className="container" style={{ maxWidth: '880px' }}>
           
-          {/* Step Indicator Pills */}
-          <div className="row text-center mb-4 g-2">
-            <div className="col-4">
-              <div className={`p-2 rounded-3 fw-bold small ${step >= 1 ? 'bg-success text-white' : 'bg-secondary-subtle text-muted'}`}>
-                {isTamil ? '1. கன்றுகள் & முன்பணம்' : '1. Quantity & Payment Type'}
-              </div>
-            </div>
-            <div className="col-4">
-              <div className={`p-2 rounded-3 fw-bold small ${step >= 2 ? 'bg-success text-white' : 'bg-secondary-subtle text-muted'}`}>
-                {isTamil ? '2. முகவரி விவரங்கள்' : '2. Customer Details'}
-              </div>
-            </div>
-            <div className="col-4">
-              <div className={`p-2 rounded-3 fw-bold small ${step >= 3 ? 'bg-success text-white' : 'bg-secondary-subtle text-muted'}`}>
-                {isTamil ? '3. UPI கட்டணம்' : '3. Scan UPI QR & Pay'}
-              </div>
+          {/* Connected Stepper */}
+          <div className="card-botanical p-3 p-md-4 mb-4 bg-white">
+            <div className="row text-center g-2 align-items-center">
+              {stepItems.map((item) => {
+                const isDone = step > item.num;
+                const isActive = step === item.num;
+                return (
+                  <div key={item.num} className="col-4">
+                    <div
+                      className={`p-2 rounded-3 fw-bold small d-flex align-items-center justify-content-center gap-2 transition-all ${
+                        isActive
+                          ? 'text-white shadow-sm'
+                          : isDone
+                            ? 'bg-success-subtle text-success border border-success border-opacity-25'
+                            : 'bg-light text-muted'
+                      }`}
+                      style={isActive ? { background: 'linear-gradient(135deg, #0a6e4e 0%, #10b981 100%)' } : undefined}
+                    >
+                      <span
+                        className={`rounded-circle d-inline-flex align-items-center justify-content-center flex-shrink-0 ${
+                          isActive ? 'bg-white text-success' : isDone ? 'bg-success text-white' : 'bg-secondary bg-opacity-25 text-dark'
+                        }`}
+                        style={{ width: '22px', height: '22px', fontSize: '0.72rem' }}
+                      >
+                        {isDone ? <i className="bi bi-check-lg"></i> : item.num}
+                      </span>
+                      <span className="d-none d-sm-inline">{item.label}</span>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
 
-          <div className="card border-0 shadow-lg rounded-4 p-4 bg-white">
+          <div className="card-botanical p-4 p-md-5 bg-white" style={{ boxShadow: 'var(--shadow-md)' }}>
             
             {/* STEP 1: QUANTITY SELECTOR & ORDER TYPE TOGGLE */}
             {step === 1 && (
-              <div>
-                <h4 className="fw-bold text-dark mb-3">Step 1: Select Quantity &amp; Payment Mode</h4>
+              <div className="animate-fade-in">
+                <h4 className="fw-bold text-dark mb-3 font-heading">Step 1: Select Quantity &amp; Payment Mode</h4>
 
-                <div className="bg-light p-4 rounded-4 mb-4 text-center border shadow-sm">
-                  <label className="form-label small fw-bold text-dark d-block mb-2">
+                <div className="p-4 rounded-4 mb-4 text-center border" style={{ background: '#faf9f5' }}>
+                  <label className="form-label small fw-bold text-dark d-block mb-3">
                     Enter Exact Quantity or Use Buttons Below:
                   </label>
                   
-                  {/* Direct Number Input + Step Buttons */}
                   <div className="d-flex flex-wrap align-items-center justify-content-center gap-2 mb-3">
                     <button 
                       type="button"
-                      className="btn btn-outline-secondary fw-bold"
+                      className="btn btn-outline-secondary fw-bold rounded-3"
                       onClick={() => setQuantity(Math.max(1, quantity - 50))}
                       title="Decrease by 50"
                     >
@@ -363,7 +393,7 @@ Please confirm our order and dispatch details. Thank you!`;
                     </button>
                     <button 
                       type="button"
-                      className="btn btn-outline-secondary fw-bold"
+                      className="btn btn-outline-secondary fw-bold rounded-3"
                       onClick={() => setQuantity(Math.max(1, quantity - 10))}
                       title="Decrease by 10"
                     >
@@ -371,14 +401,13 @@ Please confirm our order and dispatch details. Thank you!`;
                     </button>
                     <button 
                       type="button"
-                      className="btn btn-outline-secondary fw-bold px-3"
+                      className="btn btn-outline-secondary fw-bold px-3 rounded-3"
                       onClick={() => setQuantity(Math.max(1, quantity - 1))}
                     >
                       -1
                     </button>
                     
-                    {/* Direct Editable Input */}
-                    <div className="mx-1" style={{ maxWidth: '160px' }}>
+                    <div className="mx-1" style={{ maxWidth: '155px' }}>
                       <input 
                         type="number" 
                         min="1" 
@@ -388,20 +417,20 @@ Please confirm our order and dispatch details. Thank you!`;
                           const val = parseInt(e.target.value) || 1;
                           setQuantity(Math.min(batch.availableQuantity, Math.max(1, val)));
                         }}
-                        className="form-control form-control-lg text-center fw-bold fs-2 text-success border-2 border-success shadow-sm"
+                        className="form-control form-control-lg text-center fw-extrabold fs-2 text-success border-2 border-success shadow-sm tabular-nums"
                       />
                     </div>
 
                     <button 
                       type="button"
-                      className="btn btn-outline-secondary fw-bold px-3"
+                      className="btn btn-outline-secondary fw-bold px-3 rounded-3"
                       onClick={() => setQuantity(Math.min(batch.availableQuantity, quantity + 1))}
                     >
                       +1
                     </button>
                     <button 
                       type="button"
-                      className="btn btn-outline-secondary fw-bold"
+                      className="btn btn-outline-secondary fw-bold rounded-3"
                       onClick={() => setQuantity(Math.min(batch.availableQuantity, quantity + 10))}
                       title="Increase by 10"
                     >
@@ -409,7 +438,7 @@ Please confirm our order and dispatch details. Thank you!`;
                     </button>
                     <button 
                       type="button"
-                      className="btn btn-outline-secondary fw-bold"
+                      className="btn btn-outline-secondary fw-bold rounded-3"
                       onClick={() => setQuantity(Math.min(batch.availableQuantity, quantity + 50))}
                       title="Increase by 50"
                     >
@@ -417,17 +446,17 @@ Please confirm our order and dispatch details. Thank you!`;
                     </button>
                   </div>
 
-                  {/* Range Slider for Instant Sliding */}
-                  <div className="px-3 mb-3" style={{ maxWidth: '400px', margin: '0 auto' }}>
+                  {/* Range Slider */}
+                  <div className="px-3 mb-3" style={{ maxWidth: '420px', margin: '0 auto' }}>
                     <input 
                       type="range" 
-                      className="form-range" 
+                      className="form-range custom-range" 
                       min="1" 
                       max={batch.availableQuantity} 
                       value={quantity}
                       onChange={(e) => setQuantity(Number(e.target.value))}
                     />
-                    <div className="d-flex justify-content-between text-muted extra-small">
+                    <div className="d-flex justify-content-between text-muted extra-small tabular-nums">
                       <span>1 Sapling</span>
                       <span>Max Stock: {batch.availableQuantity}</span>
                     </div>
@@ -441,7 +470,7 @@ Please confirm our order and dispatch details. Thank you!`;
                         <button 
                           key={q} 
                           type="button"
-                          className={`btn btn-sm ${quantity === q ? 'btn-success fw-bold px-3 shadow-sm' : 'btn-outline-success'}`}
+                          className={`btn btn-sm rounded-pill ${quantity === q ? 'btn-success fw-bold px-3 shadow-sm' : 'btn-outline-success bg-white'}`}
                           onClick={() => setQuantity(q)}
                         >
                           {q} Saplings
@@ -450,7 +479,7 @@ Please confirm our order and dispatch details. Thank you!`;
                     })}
                     <button 
                       type="button"
-                      className={`btn btn-sm ${quantity === batch.availableQuantity ? 'btn-success fw-bold shadow-sm' : 'btn-outline-dark'}`}
+                      className={`btn btn-sm rounded-pill ${quantity === batch.availableQuantity ? 'btn-success fw-bold shadow-sm' : 'btn-outline-dark bg-white'}`}
                       onClick={() => setQuantity(batch.availableQuantity)}
                     >
                       All Available ({batch.availableQuantity})
@@ -465,27 +494,26 @@ Please confirm our order and dispatch details. Thank you!`;
                 </div>
 
                 {/* TOGGLE BUTTON: Complete Order vs Pre-Order */}
-                <div className="bg-light p-3 rounded-4 mb-4 border shadow-sm">
-                  <div className="d-flex justify-content-between align-items-center mb-2">
+                <div className="p-3 p-md-4 rounded-4 mb-4 border" style={{ background: '#faf9f5' }}>
+                  <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                     <label className="fw-bold text-dark small mb-0">
                       <i className="bi bi-sliders me-1 text-success"></i> Choose Order Payment Mode:
                     </label>
                     {isPreOrder ? (
-                      <span className="badge bg-warning text-dark fw-bold px-2 py-1">
+                      <span className="badge rounded-pill bg-warning text-dark fw-bold px-3 py-1">
                         <i className="bi bi-clock-history me-1"></i> Pre-Order (Pay 50% Advance)
                       </span>
                     ) : (
-                      <span className="badge bg-success fw-bold px-2 py-1">
+                      <span className="badge rounded-pill bg-success fw-bold px-3 py-1">
                         <i className="bi bi-check-circle-fill me-1"></i> Complete Order (100% Full Payment)
                       </span>
                     )}
                   </div>
 
-                  <div className="row g-2">
-                    {/* Complete Order Option Card */}
-                    <div className="col-6">
+                  <div className="row g-3">
+                    <div className="col-sm-6">
                       <div 
-                        className={`card h-100 p-3 rounded-3 text-center cursor-pointer ${!isPreOrder ? 'border-2 border-success bg-white shadow-sm' : 'border bg-light text-muted opacity-75'}`}
+                        className={`card h-100 p-3 rounded-4 text-center cursor-pointer transition-all ${!isPreOrder ? 'border-2 border-success bg-white shadow-sm' : 'border bg-light text-muted opacity-75'}`}
                         style={{ cursor: 'pointer' }}
                         onClick={() => setIsPreOrder(false)}
                       >
@@ -500,16 +528,15 @@ Please confirm our order and dispatch details. Thank you!`;
                           <strong className="text-dark">Complete Order</strong>
                         </div>
                         <small className="text-muted d-block extra-small">Pay full total amount now</small>
-                        <div className="mt-2 text-success fw-bold fs-5">
+                        <div className="mt-2 text-success fw-extrabold fs-4 tabular-nums">
                           ₹{totalAmount.toLocaleString()}
                         </div>
                       </div>
                     </div>
 
-                    {/* Pre-Order Option Card */}
-                    <div className="col-6">
+                    <div className="col-sm-6">
                       <div 
-                        className={`card h-100 p-3 rounded-3 text-center cursor-pointer ${isPreOrder ? 'border-2 border-warning bg-warning bg-opacity-10 shadow-sm' : 'border bg-light text-muted opacity-75'}`}
+                        className={`card h-100 p-3 rounded-4 text-center cursor-pointer transition-all ${isPreOrder ? 'border-2 border-warning bg-warning bg-opacity-10 shadow-sm' : 'border bg-light text-muted opacity-75'}`}
                         style={{ cursor: 'pointer' }}
                         onClick={() => setIsPreOrder(true)}
                       >
@@ -524,7 +551,7 @@ Please confirm our order and dispatch details. Thank you!`;
                           <strong className="text-dark">Pre-Order (50% Advance)</strong>
                         </div>
                         <small className="text-muted d-block extra-small">Pay only half today to reserve saplings</small>
-                        <div className="mt-2 text-warning-emphasis fw-bold fs-5">
+                        <div className="mt-2 text-warning-emphasis fw-extrabold fs-4 tabular-nums">
                           ₹{Math.round(totalAmount / 2).toLocaleString()} <span className="extra-small text-muted fw-normal">today</span>
                         </div>
                       </div>
@@ -542,60 +569,60 @@ Please confirm our order and dispatch details. Thank you!`;
                 </div>
 
                 {/* Subtotal & Delivery Summary */}
-                <div className="bg-light p-3 rounded-3 mb-4 border">
-                  <div className="d-flex justify-content-between mb-1">
-                    <span>Price per Sapling:</span>
-                    <strong>₹{price}</strong>
-                  </div>
-                  <div className="d-flex justify-content-between mb-1">
-                    <span>Subtotal ({quantity} saplings):</span>
-                    <strong className="text-success fs-5">₹{subtotal.toLocaleString()}</strong>
+                <div className="p-3 p-md-4 rounded-4 mb-4 border" style={{ background: '#f4faf7', borderColor: 'rgba(10,110,78,0.18)' }}>
+                  <div className="d-flex justify-content-between mb-1 small">
+                    <span className="text-secondary">Price per Sapling:</span>
+                    <strong className="tabular-nums">₹{price}</strong>
                   </div>
                   <div className="d-flex justify-content-between mb-1 small">
-                    <span>Delivery Charge:</span>
+                    <span className="text-secondary">Subtotal ({quantity} saplings):</span>
+                    <strong className="text-success fs-6 tabular-nums">₹{subtotal.toLocaleString()}</strong>
+                  </div>
+                  <div className="d-flex justify-content-between mb-1 small">
+                    <span className="text-secondary">Delivery Charge:</span>
                     {isSelfPickup ? (
                       <span className="text-success fw-bold">FREE (Self Pickup from Farm)</span>
                     ) : deliveryCharge === 0 ? (
                       <span className="text-success fw-bold">FREE (50+ Saplings Offer)</span>
                     ) : (
-                      <span>₹{deliveryCharge}</span>
+                      <span className="tabular-nums fw-semibold">₹{deliveryCharge}</span>
                     )}
                   </div>
                   <hr className="my-2" />
                   <div className="d-flex justify-content-between align-items-center mb-1">
                     <span className="fw-bold text-dark">Total Order Value:</span>
-                    <strong className="text-dark fs-5">₹{totalAmount.toLocaleString()}</strong>
+                    <strong className="text-dark fs-4 tabular-nums">₹{totalAmount.toLocaleString()}</strong>
                   </div>
 
                   {isPreOrder && (
                     <>
-                      <div className="d-flex justify-content-between align-items-center text-success fw-bold">
+                      <div className="d-flex justify-content-between align-items-center text-success fw-bold mt-2">
                         <span><i className="bi bi-check2-circle me-1"></i> 50% Advance Due Today:</span>
-                        <span className="fs-5">₹{advanceAmount.toLocaleString()}</span>
+                        <span className="fs-5 tabular-nums">₹{advanceAmount.toLocaleString()}</span>
                       </div>
                       <div className="d-flex justify-content-between align-items-center text-danger extra-small fw-semibold mt-1">
                         <span>Remaining Balance (Due at dispatch):</span>
-                        <span>₹{balanceAmount.toLocaleString()}</span>
+                        <span className="tabular-nums">₹{balanceAmount.toLocaleString()}</span>
                       </div>
                     </>
                   )}
                 </div>
 
                 {(batch.status === 'SOLD_OUT' || (batch.availableQuantity !== undefined && batch.availableQuantity <= 0)) ? (
-                  <div className="alert alert-danger text-center p-3 mb-3 rounded-3 shadow-sm">
+                  <div className="alert alert-danger text-center p-4 mb-3 rounded-4 shadow-sm">
                     <h5 className="fw-bold mb-1"><i className="bi bi-x-circle-fill me-2"></i> Batch Sold Out</h5>
-                    <p className="mb-2 small">All saplings from this batch have been completely booked. Please explore other available batches.</p>
-                    <Link href="/batches" className="btn btn-outline-danger btn-sm fw-bold">
+                    <p className="mb-3 small">All saplings from this batch have been completely booked. Please explore other available batches.</p>
+                    <Link href="/batches" className="btn btn-outline-danger btn-sm fw-bold rounded-pill px-4">
                       View Other Available Batches
                     </Link>
                   </div>
                 ) : (
                   <button 
                     type="button"
-                    className="btn btn-success btn-lg w-100 fw-bold shadow py-3"
+                    className="btn-emerald w-100 py-3 fs-6"
                     onClick={handleProceedToStep2}
                   >
-                    Continue to Customer Details <i className="bi bi-arrow-right ms-1"></i>
+                    Continue to Customer Details <i className="bi bi-arrow-right"></i>
                   </button>
                 )}
               </div>
@@ -603,11 +630,12 @@ Please confirm our order and dispatch details. Thank you!`;
 
             {/* STEP 2: CUSTOMER DETAILS */}
             {step === 2 && (
-              <div>
-                <h4 className="fw-bold text-dark mb-3">Step 2: Enter Delivery &amp; Contact Details</h4>
+              <div className="animate-fade-in">
+                <h4 className="fw-bold text-dark mb-1 font-heading">Step 2: Enter Delivery &amp; Contact Details</h4>
+                <p className="text-muted small mb-4">Provide accurate contact &amp; delivery hub info for smooth farm dispatch.</p>
 
                 <form onSubmit={(e) => { e.preventDefault(); setStep(3); }}>
-                  <div className="row g-3 mb-3">
+                  <div className="row g-3 mb-4">
                     <div className="col-md-6">
                       <label className="form-label small fw-bold">Full Name *</label>
                       <input 
@@ -772,12 +800,12 @@ Please confirm our order and dispatch details. Thank you!`;
                     </div>
                   </div>
 
-                  <div className="d-flex gap-2 pt-3">
-                    <button type="button" className="btn btn-outline-secondary w-50" onClick={() => setStep(1)}>
-                      Back
+                  <div className="d-flex gap-3 pt-3 border-top">
+                    <button type="button" className="btn btn-outline-secondary w-50 py-2 rounded-3 fw-semibold" onClick={() => setStep(1)}>
+                      <i className="bi bi-arrow-left me-1"></i> Back
                     </button>
-                    <button type="submit" className="btn btn-success w-50 fw-bold">
-                      Proceed to UPI Payment <i className="bi bi-arrow-right ms-1"></i>
+                    <button type="submit" className="btn-emerald w-50 py-2">
+                      Proceed to UPI Payment <i className="bi bi-arrow-right"></i>
                     </button>
                   </div>
                 </form>
@@ -786,8 +814,8 @@ Please confirm our order and dispatch details. Thank you!`;
 
             {/* STEP 3: SCAN UPI QR & UPLOAD SCREENSHOT */}
             {step === 3 && (
-              <div>
-                <h4 className="fw-bold text-dark mb-1">Step 3: Scan UPI QR &amp; Pay</h4>
+              <div className="animate-fade-in">
+                <h4 className="fw-bold text-dark mb-1 font-heading">Step 3: Scan UPI QR &amp; Pay</h4>
                 <p className="text-muted small mb-4">
                   {isPreOrder 
                     ? 'Pay 50% advance now via GPay, PhonePe, Paytm, or BHIM UPI to confirm your pre-order.'
@@ -796,49 +824,61 @@ Please confirm our order and dispatch details. Thank you!`;
 
                 <div className="row g-4 mb-4">
                   {/* Left Column: QR Code */}
-                  <div className="col-md-5 text-center border-end">
-                    <div className="bg-white p-3 d-inline-block rounded-4 shadow-sm border mb-2">
-                      <img 
-                        src={qrCodeUrl} 
-                        alt="UPI Payment QR Code" 
-                        className="img-fluid rounded" 
-                        style={{ width: '220px', height: '220px' }}
-                      />
+                  <div className="col-md-5 text-center border-md-end">
+                    <div className="p-4 rounded-4 border h-100 d-flex flex-column align-items-center justify-content-center" style={{ background: '#faf9f5' }}>
+                      <div className="bg-white p-3 d-inline-block rounded-4 shadow-sm border mb-3">
+                        <img 
+                          src={qrCodeUrl} 
+                          alt="UPI Payment QR Code" 
+                          className="img-fluid rounded" 
+                          style={{ width: '210px', height: '210px' }}
+                        />
+                      </div>
+                      <small className="d-block fw-bold text-dark mb-1">Scan with any UPI App</small>
+                      <span className="badge rounded-pill bg-success-subtle text-success border border-success border-opacity-25 px-3 py-1">
+                        <i className="bi bi-shield-check me-1"></i> Verified UPI Merchant
+                      </span>
                     </div>
-                    <small className="d-block fw-bold text-dark">Scan with any UPI App</small>
-                    <span className="badge bg-success-subtle text-success border border-success mt-1">
-                      <i className="bi bi-shield-check me-1"></i> Verified UPI Merchant
-                    </span>
                   </div>
 
                   {/* Right Column: Bill Details */}
                   <div className="col-md-7">
-                    <div className="bg-light p-3 rounded-4 mb-3 border">
+                    <div className="p-3 p-md-4 rounded-4 mb-3 border" style={{ background: '#faf9f5' }}>
                       <div className="d-flex justify-content-between align-items-center mb-2">
-                        <small className="text-muted text-uppercase fw-bold">PAYMENT DETAILS</small>
+                        <small className="text-muted text-uppercase fw-bold extra-small">PAYMENT DETAILS</small>
                         {isPreOrder ? (
-                          <span className="badge bg-warning text-dark fw-bold">Pre-Order (50% Advance)</span>
+                          <span className="badge rounded-pill bg-warning text-dark fw-bold">Pre-Order (50% Advance)</span>
                         ) : (
-                          <span className="badge bg-success fw-bold">Complete Order (100%)</span>
+                          <span className="badge rounded-pill bg-success fw-bold">Complete Order (100%)</span>
                         )}
                       </div>
-                      <div className="d-flex justify-content-between align-items-center my-2">
+                      <div className="d-flex justify-content-between align-items-center my-2 small">
                         <span className="text-muted">Display Name:</span>
                         <strong className="text-dark">{displayName}</strong>
                       </div>
-                      <div className="d-flex justify-content-between align-items-center my-2">
+                      <div className="d-flex justify-content-between align-items-center my-2 small gap-2">
                         <span className="text-muted">UPI VPA ID:</span>
-                        <strong className="text-success fs-6 font-monospace">{upiId}</strong>
+                        <div className="d-flex align-items-center gap-2">
+                          <strong className="text-success font-monospace">{upiId}</strong>
+                          <button
+                            type="button"
+                            onClick={handleCopyUpi}
+                            className="btn btn-sm btn-outline-success py-0 px-2 rounded-pill extra-small"
+                            title="Copy UPI ID"
+                          >
+                            {copiedUpi ? <><i className="bi bi-check2"></i> Copied</> : <><i className="bi bi-copy"></i> Copy</>}
+                          </button>
+                        </div>
                       </div>
-                      <div className="d-flex justify-content-between align-items-center my-2">
+                      <div className="d-flex justify-content-between align-items-center my-2 small">
                         <span className="text-muted">Expected Delivery:</span>
-                        <strong className="text-dark">{formData.expectedDeliveryDate}</strong>
+                        <strong className="text-dark tabular-nums">{formData.expectedDeliveryDate}</strong>
                       </div>
-                      <div className="d-flex justify-content-between align-items-center my-2">
+                      <div className="d-flex justify-content-between align-items-center my-2 small">
                         <span className="text-muted">Preferred Delivery:</span>
                         <strong className="text-dark">{courierOption}</strong>
                       </div>
-                      <div className="d-flex justify-content-between align-items-center my-2">
+                      <div className="d-flex justify-content-between align-items-center my-2 small">
                         <span className="text-muted">Bill Note:</span>
                         <span className="badge bg-dark">{billNote}</span>
                       </div>
@@ -847,15 +887,15 @@ Please confirm our order and dispatch details. Thank you!`;
                         <div className="p-2 my-2 bg-white rounded-3 border small">
                           <div className="d-flex justify-content-between text-muted mb-1">
                             <span>Total Order Value:</span>
-                            <strong>₹{totalAmount.toLocaleString()}</strong>
+                            <strong className="tabular-nums">₹{totalAmount.toLocaleString()}</strong>
                           </div>
                           <div className="d-flex justify-content-between text-success fw-bold mb-1">
                             <span>50% Advance Payable Now:</span>
-                            <span>₹{advanceAmount.toLocaleString()}</span>
+                            <span className="tabular-nums">₹{advanceAmount.toLocaleString()}</span>
                           </div>
                           <div className="d-flex justify-content-between text-danger fw-semibold">
                             <span>Remaining Balance at Dispatch:</span>
-                            <span>₹{balanceAmount.toLocaleString()}</span>
+                            <span className="tabular-nums">₹{balanceAmount.toLocaleString()}</span>
                           </div>
                         </div>
                       )}
@@ -863,7 +903,7 @@ Please confirm our order and dispatch details. Thank you!`;
                       <hr className="my-2" />
                       <div className="d-flex justify-content-between align-items-center">
                         <span className="fw-bold text-dark">{isPreOrder ? 'ADVANCE AMOUNT TO PAY:' : 'AMOUNT TO PAY:'}</span>
-                        <span className="fw-bold fs-3 text-success">₹{amountToPayNow.toLocaleString()}</span>
+                        <span className="fw-extrabold fs-3 text-success tabular-nums">₹{amountToPayNow.toLocaleString()}</span>
                       </div>
                     </div>
 
@@ -904,7 +944,6 @@ Please confirm our order and dispatch details. Thank you!`;
                             </div>
                           </div>
 
-                          {/* Cloudinary Storage and Farm Admin Approval Notice */}
                           <div className="alert alert-success border-success mt-2 mb-0 py-2 px-3 rounded-3 small">
                             <div className="d-flex align-items-start gap-2">
                               <i className="bi bi-cloud-check-fill text-success fs-5 mt-1"></i>
@@ -926,13 +965,13 @@ Please confirm our order and dispatch details. Thank you!`;
                   </div>
                 </div>
 
-                <div className="d-flex gap-2">
-                  <button type="button" className="btn btn-outline-secondary w-50" onClick={() => setStep(2)}>
-                    Edit Details
+                <div className="d-flex gap-3 pt-2 border-top">
+                  <button type="button" className="btn btn-outline-secondary w-50 py-3 rounded-3 fw-semibold" onClick={() => setStep(2)}>
+                    <i className="bi bi-arrow-left me-1"></i> Edit Details
                   </button>
                   <button 
                     type="button" 
-                    className="btn btn-success w-50 fw-bold shadow py-3" 
+                    className="btn-emerald w-50 fw-bold py-3" 
                     onClick={handleSubmitBooking}
                     disabled={submitting || uploadingScreenshot}
                   >

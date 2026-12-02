@@ -38,25 +38,32 @@ export default async function ParentPalmDetailPage({
 
   return (
     <>
-      <section className="bg-dark text-white py-4">
-        <div className="container">
+      <section className="hero-ambient-mesh text-white py-5 position-relative overflow-hidden border-bottom border-success border-opacity-25">
+        <div className="container position-relative">
           <nav aria-label="breadcrumb">
-            <ol className="breadcrumb mb-2">
-              <li className="breadcrumb-item"><Link href="/farm" className="text-success text-decoration-none">Our Farm</Link></li>
-              <li className="breadcrumb-item active text-light" aria-current="page">Parent Palm {palm.code}</li>
+            <ol className="breadcrumb mb-3">
+              <li className="breadcrumb-item"><Link href="/farm" className="text-decoration-none" style={{ color: '#6ee7b7' }}>Our Farm</Link></li>
+              <li className="breadcrumb-item active text-light opacity-75" aria-current="page">Parent Palm {palm.code}</li>
             </ol>
           </nav>
-          <div className="d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <div className="d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div>
-              <span className="badge bg-warning text-dark px-3 py-2 me-2">{formatApproximateAge(palm.age).toUpperCase()}</span>
-              <h1 className="fw-bold mb-0 text-light d-inline-block align-middle">{palm.name}</h1>
+              <div className="d-flex flex-wrap align-items-center gap-2 mb-2">
+                <span className="badge rounded-pill bg-warning text-dark px-3 py-2 fw-bold">{formatApproximateAge(palm.age).toUpperCase()}</span>
+                <span className="badge rounded-pill bg-dark text-light font-monospace border border-white border-opacity-25 px-3 py-2">
+                  {palm.motherTreeCode || palm.code}
+                </span>
+              </div>
+              <h1 className="fw-bold mb-0 text-white font-heading display-6">{palm.name}</h1>
             </div>
-            <span className="badge bg-success fs-6">{palm.healthStatus}</span>
+            <span className="badge rounded-pill bg-success fs-6 px-3 py-2 shadow-sm">
+              <i className="bi bi-heart-pulse-fill me-1"></i> {palm.healthStatus}
+            </span>
           </div>
 
           {/* In-Page Mother Tree Navigation Bar */}
           {visiblePalms.length > 1 && (
-            <div className="mt-4 pt-3 border-top border-secondary border-opacity-25 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div className="mt-4 pt-3 border-top border-white border-opacity-10 d-flex flex-wrap justify-content-between align-items-center gap-2">
               <div>
                 {prevPalm ? (
                   <Link
@@ -116,7 +123,7 @@ export default async function ParentPalmDetailPage({
         </div>
       </section>
 
-      <section className="py-5 bg-light">
+      <section className="py-5 surface-ivory">
         <div className="container">
           <div className="row g-4 mb-5">
             <div className="col-md-5">
@@ -135,34 +142,34 @@ export default async function ParentPalmDetailPage({
             </div>
 
             <div className="col-md-7">
-              <div className="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
-                <h4 className="fw-bold text-dark mb-3"><i className="bi bi-shield-check me-2 text-success"></i> Mother Tree Profile</h4>
+              <div className="card-botanical p-4 h-100">
+                <h4 className="fw-bold text-dark mb-3 font-heading"><i className="bi bi-shield-check me-2 text-success"></i> Mother Tree Dossier</h4>
                 
-                <p className="text-secondary">{palm.description}</p>
+                <p className="text-secondary lh-lg">{palm.description}</p>
 
                 <div className="row g-3 mb-4">
                   <div className={palm.treeCount && palm.treeCount > 1 ? "col-6 col-md-3" : "col-4"}>
-                    <div className="p-3 bg-light rounded-3 border h-100">
-                      <small className="text-muted d-block text-uppercase">Tree / Group ID</small>
+                    <div className="stat-tile p-3 h-100">
+                      <small className="text-muted d-block text-uppercase extra-small fw-bold">Tree / Group ID</small>
                       <strong className="text-dark fs-6 font-monospace">{palm.motherTreeCode || palm.code}</strong>
                     </div>
                   </div>
                   <div className={palm.treeCount && palm.treeCount > 1 ? "col-6 col-md-3" : "col-4"}>
-                    <div className="p-3 bg-light rounded-3 border h-100">
-                      <small className="text-muted d-block text-uppercase">Farm ID</small>
+                    <div className="stat-tile p-3 h-100">
+                      <small className="text-muted d-block text-uppercase extra-small fw-bold">Farm ID</small>
                       <strong className="text-success fs-6 font-monospace">{palm.farmCode}</strong>
                     </div>
                   </div>
                   <div className={palm.treeCount && palm.treeCount > 1 ? "col-6 col-md-3" : "col-4"}>
-                    <div className="p-3 bg-light rounded-3 border h-100">
-                      <small className="text-muted d-block text-uppercase">Approximate Age</small>
+                    <div className="stat-tile p-3 h-100">
+                      <small className="text-muted d-block text-uppercase extra-small fw-bold">Approx. Age</small>
                       <strong className="text-dark fs-6">{formatApproximateAge(palm.age)}</strong>
                     </div>
                   </div>
                   {palm.treeCount && palm.treeCount > 1 && (
                     <div className="col-6 col-md-3">
-                      <div className="p-3 bg-light rounded-3 border h-100">
-                        <small className="text-muted d-block text-uppercase">Grove Size</small>
+                      <div className="stat-tile p-3 h-100">
+                        <small className="text-muted d-block text-uppercase extra-small fw-bold">Grove Size</small>
                         <strong className="text-success fs-6"><i className="bi bi-tree-fill me-1"></i>{palm.treeCount} Trees</strong>
                       </div>
                     </div>
@@ -170,24 +177,24 @@ export default async function ParentPalmDetailPage({
                 </div>
 
                 <div className="mb-4">
-                  <h6 className="fw-bold text-dark mb-2"><i className="bi bi-graph-up-arrow me-2 text-success"></i> Recorded Yield History</h6>
-                  <div className="alert alert-success border-success-subtle mb-0">
+                  <h6 className="fw-bold text-dark mb-2 font-heading"><i className="bi bi-graph-up-arrow me-2 text-success"></i> Recorded Yield History</h6>
+                  <div className="p-3 rounded-3 mb-0 small" style={{ background: '#eefaf4', border: '1px solid rgba(10, 110, 78, 0.2)', color: '#065f46' }}>
                     {palm.yieldHistory}
                   </div>
                 </div>
 
                 <div>
-                  <h6 className="fw-bold text-dark mb-2"><i className="bi bi-droplet-half me-2 text-primary"></i> Nut & Water Characteristics</h6>
-                  <p className="text-secondary small mb-0">{palm.nutCharacteristics}</p>
+                  <h6 className="fw-bold text-dark mb-2 font-heading"><i className="bi bi-droplet-half me-2 text-primary"></i> Nut &amp; Water Characteristics</h6>
+                  <p className="text-secondary small mb-0 lh-lg">{palm.nutCharacteristics}</p>
                 </div>
               </div>
             </div>
           </div>
 
           {/* Selection Rationale */}
-          <div className="card border-0 shadow-sm rounded-4 p-4 mb-5 bg-white border-start border-success border-4">
-            <h5 className="fw-bold text-dark mb-2"><i className="bi bi-award-fill me-2 text-warning"></i> Why This Palm Was Selected as a Mother Tree</h5>
-            <p className="text-secondary mb-0">{palm.whySelected}</p>
+          <div className="card-botanical p-4 mb-5 border-start border-success border-4">
+            <h5 className="fw-bold text-dark mb-2 font-heading"><i className="bi bi-award-fill me-2 text-warning"></i> Why This Palm Was Selected as a Mother Tree</h5>
+            <p className="text-secondary mb-0 lh-lg">{palm.whySelected}</p>
           </div>
 
           {/* Mother Tree YouTube Video Showcase & Player */}
@@ -195,20 +202,20 @@ export default async function ParentPalmDetailPage({
             const videoId = palm.youtubeVideoId || extractYouTubeVideoId(palm.youtubeVideoUrl);
             if (!videoId) return null;
             return (
-              <div className="card border-0 shadow-sm rounded-4 p-4 mb-5 bg-white border-top border-danger border-4">
+              <div className="card-botanical p-4 mb-5 border-top border-danger border-4">
                 <div className="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
                   <div>
-                    <span className="badge bg-danger mb-1">
+                    <span className="badge rounded-pill bg-danger mb-2">
                       <i className="bi bi-youtube me-1"></i> MOTHER TREE VIDEO TOUR
                     </span>
-                    <h4 className="fw-bold text-dark mb-0">Watch Mother Tree Video Showcase</h4>
+                    <h4 className="fw-bold text-dark mb-0 font-heading">Watch Mother Tree Video Showcase</h4>
                     <small className="text-secondary">Watch complete video footage of Mother Palm {palm.motherTreeCode || palm.code} (Farm ID: {palm.farmCode}).</small>
                   </div>
                   <a 
                     href={`https://www.youtube.com/watch?v=${videoId}`} 
                     target="_blank" 
                     rel="noopener noreferrer" 
-                    className="btn btn-outline-danger btn-sm fw-bold d-inline-flex align-items-center gap-1 shadow-sm"
+                    className="btn btn-outline-danger btn-sm fw-bold rounded-pill px-3 d-inline-flex align-items-center gap-1 shadow-sm"
                   >
                     <i className="bi bi-box-arrow-up-right"></i> Open on YouTube
                   </a>
@@ -228,27 +235,29 @@ export default async function ParentPalmDetailPage({
 
           {/* Related Batches From This Tree */}
           <div className="mb-4">
-            <h3 className="fw-bold text-dark mb-3"><i className="bi bi-box-seam me-2 text-success"></i> Related Batches Raised From This Mother Tree</h3>
+            <h3 className="fw-bold text-dark mb-3 font-heading"><i className="bi bi-box-seam me-2 text-success"></i> Related Batches Raised From This Mother Tree</h3>
             <div className="row g-4">
               {relatedBatches.map(b => (
                 <div key={b.id} className="col-md-4">
-                  <div className="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
-                    <div className="d-flex justify-content-between align-items-center mb-2">
-                      <span className="badge bg-dark text-white font-monospace fw-bold px-2 py-1 shadow-sm border border-secondary">
-                        Batch ID: {b.batchCode}
-                      </span>
-                      <div className="d-flex gap-1 align-items-center">
-                        <span className="badge bg-success-subtle text-success border border-success extra-small">
-                          {b.availableQuantity} available
+                  <div className="card-botanical p-4 h-100 d-flex flex-column justify-content-between">
+                    <div>
+                      <div className="d-flex justify-content-between align-items-center mb-2">
+                        <span className="badge bg-dark text-white font-monospace fw-bold px-2 py-1">
+                          {b.batchCode}
                         </span>
-                        <span className={`badge ${b.status === 'AVAILABLE' ? 'bg-success' : 'bg-warning text-dark'}`}>{b.status}</span>
+                        <div className="d-flex gap-1 align-items-center">
+                          <span className="badge rounded-pill bg-success-subtle text-success border border-success border-opacity-25 extra-small tabular-nums">
+                            {b.availableQuantity} available
+                          </span>
+                          <span className={`badge rounded-pill ${b.status === 'AVAILABLE' ? 'bg-success' : 'bg-warning text-dark'}`}>{b.status}</span>
+                        </div>
                       </div>
+                      <h5 className="fw-bold text-dark mb-1 font-heading">{b.name}</h5>
+                      <p className="text-muted small mb-2">Age: {b.age || '8–10 months'} | Height: {b.height || 'Approx. 2–3 ft'}</p>
                     </div>
-                    <h5 className="fw-bold text-dark mb-1">{b.name}</h5>
-                    <p className="text-muted small mb-2">Age: {b.age || '8–10 months'} | Height: {b.height || 'Approx. 2–3 ft'}</p>
                     <div className="d-flex justify-content-between align-items-center mt-3 pt-3 border-top">
-                      <span className="fw-bold text-success fs-5">₹{b.price}</span>
-                      <Link href={`/batches/${b.batchCode}`} className="btn btn-sm btn-outline-success fw-bold">
+                      <span className="fw-bold text-success fs-5 tabular-nums">₹{b.price}</span>
+                      <Link href={`/batches/${b.batchCode}`} className="btn btn-sm btn-outline-success fw-bold rounded-pill px-3">
                         View Batch
                       </Link>
                     </div>
@@ -265,7 +274,7 @@ export default async function ParentPalmDetailPage({
                 {prevPalm ? (
                   <Link
                     href={`/parent-palm/${prevPalm.code}`}
-                    className="card border-0 shadow-sm rounded-4 p-3 text-decoration-none hover-lift bg-white h-100 d-flex flex-row align-items-center gap-3"
+                    className="card-botanical p-3 text-decoration-none h-100 d-flex flex-row align-items-center gap-3"
                   >
                     <span className="btn btn-outline-success rounded-circle p-2 d-flex align-items-center justify-content-center flex-shrink-0" style={{ width: '40px', height: '40px' }}>
                       <i className="bi bi-arrow-left fs-5"></i>
@@ -279,7 +288,7 @@ export default async function ParentPalmDetailPage({
                 ) : (
                   <Link
                     href="/farm"
-                    className="card border-0 shadow-sm rounded-4 p-3 text-decoration-none hover-lift bg-white h-100 d-flex flex-row align-items-center gap-3"
+                    className="card-botanical p-3 text-decoration-none h-100 d-flex flex-row align-items-center gap-3"
                   >
                     <span className="btn btn-outline-secondary rounded-circle p-2 d-flex align-items-center justify-content-center flex-shrink-0" style={{ width: '40px', height: '40px' }}>
                       <i className="bi bi-grid fs-5"></i>
@@ -296,7 +305,7 @@ export default async function ParentPalmDetailPage({
                 {nextPalm ? (
                   <Link
                     href={`/parent-palm/${nextPalm.code}`}
-                    className="card border-0 shadow-sm rounded-4 p-3 text-decoration-none hover-lift bg-white h-100 d-flex flex-row-reverse align-items-center justify-content-start text-end gap-3"
+                    className="card-botanical p-3 text-decoration-none h-100 d-flex flex-row-reverse align-items-center justify-content-start text-end gap-3"
                   >
                     <span className="btn btn-success rounded-circle p-2 d-flex align-items-center justify-content-center flex-shrink-0" style={{ width: '40px', height: '40px' }}>
                       <i className="bi bi-arrow-right fs-5"></i>
@@ -310,7 +319,7 @@ export default async function ParentPalmDetailPage({
                 ) : (
                   <Link
                     href="/farm"
-                    className="card border-0 shadow-sm rounded-4 p-3 text-decoration-none hover-lift bg-white h-100 d-flex flex-row-reverse align-items-center justify-content-start text-end gap-3"
+                    className="card-botanical p-3 text-decoration-none h-100 d-flex flex-row-reverse align-items-center justify-content-start text-end gap-3"
                   >
                     <span className="btn btn-outline-secondary rounded-circle p-2 d-flex align-items-center justify-content-center flex-shrink-0" style={{ width: '40px', height: '40px' }}>
                       <i className="bi bi-grid fs-5"></i>

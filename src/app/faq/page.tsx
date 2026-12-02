@@ -1,59 +1,39 @@
 import Link from 'next/link';
 import { DataStore } from '@/lib/dataStore';
+import FaqClient from '@/components/FaqClient';
 
 export default function FAQPage() {
   const faqs = DataStore.getFaqs();
 
   return (
     <>
-      <section className="hero-ambient-mesh text-white py-5 position-relative overflow-hidden border-bottom border-success border-opacity-25">
+      <section className="hero-ambient-mesh text-white py-5 position-relative overflow-hidden border-bottom border-success border-opacity-25 text-center">
         <div className="container position-relative py-3">
-          <span className="badge bg-warning text-dark px-3 py-2 rounded-pill mb-2 fw-bold">HELP & ANSWERS</span>
-          <h1 className="display-4 fw-bold">Frequently Asked Questions</h1>
-          <p className="lead mx-auto" style={{ maxWidth: '650px' }}>
+          <span className="badge-gi-pill mb-2">
+            <i className="bi bi-patch-question-fill"></i> HELP &amp; ANSWERS
+          </span>
+          <h1 className="display-4 fw-bold font-heading mb-2">Frequently Asked Questions</h1>
+          <p className="lead mx-auto opacity-90" style={{ maxWidth: '650px' }}>
             Clear answers regarding our farm origin, batch booking, shipping, and delivery.
           </p>
         </div>
       </section>
 
-      <section className="py-5 bg-light">
-        <div className="container" style={{ maxWidth: '850px' }}>
-          
-          <div className="accordion accordion-flush rounded-4 shadow-sm overflow-hidden" id="faqAccordion">
-            {faqs.map((f, idx) => (
-              <div key={f.id} className="accordion-item border-bottom">
-                <h2 className="accordion-header" id={`heading${idx}`}>
-                  <button 
-                    className={`accordion-button ${idx !== 0 ? 'collapsed' : ''} fw-bold text-dark py-3`} 
-                    type="button" 
-                    data-bs-toggle="collapse" 
-                    data-bs-target={`#collapse${idx}`} 
-                    aria-expanded={idx === 0}
-                  >
-                    <i className="bi bi-question-circle text-success me-2"></i> {f.question}
-                  </button>
-                </h2>
-                <div 
-                  id={`collapse${idx}`} 
-                  className={`accordion-collapse collapse ${idx === 0 ? 'show' : ''}`} 
-                  data-bs-parent="#faqAccordion"
-                >
-                  <div className="accordion-body text-secondary lh-lg">
-                    {f.answer}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
+      <section className="py-5 surface-ivory">
+        <div className="container" style={{ maxWidth: '860px' }}>
+          <FaqClient faqs={faqs} />
 
-          <div className="text-center mt-5">
-            <p className="text-muted">Have a question not listed here?</p>
-            <Link href="/contact" className="btn btn-outline-success fw-bold me-2">
-              Contact Us
-            </Link>
-            <a href="https://wa.me/919486880641" target="_blank" rel="noreferrer" className="btn btn-success fw-bold">
-              <i className="bi bi-whatsapp me-1"></i> Chat on WhatsApp
-            </a>
+          <div className="card-botanical p-4 text-center mt-5 bg-white">
+            <h5 className="fw-bold text-dark mb-1 font-heading">Have a question not listed here?</h5>
+            <p className="text-muted small mb-3">Our farm office team is happy to answer questions about batches, logistics, or planting.</p>
+            <div className="d-flex flex-wrap justify-content-center gap-2">
+              <Link href="/contact" className="btn btn-outline-success fw-bold rounded-pill px-4">
+                Contact Us
+              </Link>
+              <a href="https://wa.me/919486880641" target="_blank" rel="noreferrer" className="btn-emerald text-decoration-none rounded-pill px-4">
+                <i className="bi bi-whatsapp"></i> Chat on WhatsApp
+              </a>
+            </div>
           </div>
         </div>
       </section>
